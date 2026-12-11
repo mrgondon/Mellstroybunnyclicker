@@ -1,0 +1,242 @@
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 20%, #263d83 0, transparent 35%),
+    radial-gradient(circle at 80% 70%, #421d70 0, transparent 40%),
+    linear-gradient(135deg, #080b20, #101b3d, #090719);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+.game {
+  min-height: 100vh;
+  padding: 35px 15px;
+  position: relative;
+}
+
+h1 {
+  color: #f1d7ff;
+  font-size: 28px;
+  text-shadow: 0 0 15px #a45cff;
+}
+
+.subtitle {
+  color: #c8c8e8;
+}
+
+.counter {
+  margin: 35px auto 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#score {
+  font-size: 55px;
+  font-weight: bold;
+  color: #ffe47a;
+  text-shadow: 0 0 18px #ffbd45;
+}
+
+.counter small {
+  color: #aaaed5;
+  letter-spacing: 3px;
+}
+
+.bunny {
+  font-size: 150px;
+  margin: 25px auto;
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(0 0 25px #b18cff);
+  transition: transform 0.12s;
+}
+
+.bunny:active {
+  transform: scale(0.9);
+}
+
+#message {
+  color: #d6c8ff;
+  font-size: 18px;
+}
+
+.music-control {
+  margin-top: 30px;
+}
+
+#musicButton {
+  background: #483477;
+  color: white;
+  border: 1px solid #a68bff;
+  border-radius: 12px;
+  padding: 13px 22px;
+  font-size: 16px;
+}
+.bunny {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  border-radius: 20px;
+}
+</style>
+<div class="game">
+  <h1>MELLSTROY BUNNY CLICKER 🐰</h1>
+  <p class="subtitle">Клікай на зайчика  та збирай кліки!</p>
+
+  <div class="counter">
+    <span id="score">0</span>
+    <small>ТВОЇ КЛІКИ</small>
+  </div>
+
+  <img
+  id="bunny"
+  class="bunny"
+  src="https://i.postimg.cc/0Qk9XZS7/IMG-0841.jpg"
+  alt="Mellstroy Bunny"
+>
+
+  <p id="message">Натискай на зайчика!</p>
+
+  <div class="music-control">
+    <button id="musicButton">🎵 Увімкнути музику</button> 
+    <button id="shopToggle">🛒 Магазин</button>
+
+<div id="shop" hidden>
+  <h2>Магазин покращень</h2>
+
+  <button id="buyAutoClicker">
+    🤖 Авто-клікер — 250 🐰
+  </button>
+<button id="buyMultiplier">Купити множник x2 (500 🐰)</button>
+  <p id="shopMessage">Обери покращення!</p>
+</div>
+  </div>
+</div>
+<audio id="backgroundMusic"
+  src="https://files.catbox.moe/s76uor.mp3"
+  loop>
+</audio>
+
+<audio id="bravoSound"
+  src="https://files.catbox.moe/2969vh.mp3">
+</audio>
+
+<script>
+let score = 0;
+  let autoClickerOwned = false;
+  let clickMultiplier = 1;
+let multiplierOwned = false;
+let autoClickPower = 1;
+  function saveGame() {
+  localStorage.setItem("score", score);
+  localStorage.setItem("autoClickerOwned", autoClickerOwned);
+  localStorage.setItem("clickMultiplier", clickMultiplier);
+  localStorage.setItem("multiplierOwned", multiplierOwned);
+}
+  function loadGame() {
+  const savedScore = localStorage.getItem("score");
+
+  if (savedScore !== null) {
+    score = Number(savedScore);
+  }
+
+  autoClickerOwned = localStorage.getItem("autoClickerOwned") === "true";
+  clickMultiplier = Number(localStorage.getItem("clickMultiplier")) || 1;
+  multiplierOwned = localStorage.getItem("multiplierOwned") === "true";
+}
+  const shopToggle = document.querySelector("#shopToggle");
+const shop = document.querySelector("#shop");
+const buyAutoClicker = document.querySelector("#buyAutoClicker");
+  const buyMultiplier = document.querySelector("#buyMultiplier");
+
+const shopMessage = document.querySelector("#shopMessage");
+shopToggle.addEventListener("click", function() {
+  shop.hidden = !shop.hidden;
+});
+
+const bunny = document.querySelector("#bunny");
+const scoreDisplay = document.querySelector("#score");
+  loadGame();
+scoreDisplay.textContent = score;
+const message = document.querySelector("#message");
+
+const backgroundMusic = document.querySelector("#backgroundMusic");
+const bravoSound = document.querySelector("#bravoSound");
+const musicButton = document.querySelector("#musicButton");
+
+backgroundMusic.volume = 0.25;
+bravoSound.volume = 0.8;
+
+musicButton.addEventListener("click", function() {
+  if (backgroundMusic.paused) {
+    backgroundMusic.play().then(() => {
+      musicButton.textContent = "🔇 Вимкнути музику";
+    }).catch(() => {
+      message.textContent = "Не вдалося запустити музику";
+    });
+  } else {
+    backgroundMusic.pause();
+    musicButton.textContent = "🎵 Увімкнути музику";
+  }
+});
+buyAutoClicker.addEventListener("click", function() {
+  if (autoClickerOwned) {
+    shopMessage.textContent = "Ти вже купив авто-клікер!";
+  } else if (score >= 250) {
+    score = score - 250;
+    autoClickerOwned = true;
+
+ scoreDisplay.textContent = score;
+saveGame();
+shopMessage.textContent = "Авто-клікер придбано! 🤖";
+  } else {
+    shopMessage.textContent = "Недостатньо зайчиків! 🐰";
+  }
+});
+  buyMultiplier.addEventListener("click", function() {
+  if (multiplierOwned) {
+    shopMessage.textContent = "Ти вже купив множник x2!";
+  } else if (score >= 500) {
+    score = score - 500;
+    clickMultiplier = 2;
+    multiplierOwned = true;
+    scoreDisplay.textContent = score;
+    saveGame();
+    shopMessage.textContent = "Множник x2 придбано! 🚀";
+  } else {
+    shopMessage.textContent = "Недостатньо кліків! 🐰";
+  }
+});
+bunny.addEventListener("click", function() {
+  score = score + clickMultiplier;
+
+  scoreDisplay.textContent = score;
+  saveGame();
+
+  message.textContent = "+1 🐰";
+
+  
+
+  if (score % 100 === 0) {
+    bravoSound.currentTime = 0;
+    bravoSound.play();
+  }
+});
+  setInterval(function() {
+  if (autoClickerOwned) {
+    score = score + autoClickPower;
+    scoreDisplay.textContent = score;
+    saveGame()
+  }
+}, 1000);
+</script>
+
